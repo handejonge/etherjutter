@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etherjutter</title>
+
+<style>
+body {
+  background:#111510;
+  color:#d8ddc8;
+  font-family:"Courier New",monospace;
+  max-width:650px;
+  margin:0 auto;
+  padding:30px 20px 80px;
+}
+
+h1 { letter-spacing:4px; margin-bottom:5px; }
+h2 { margin-top:45px; }
+.ondertitel { color:#879077; margin-top:0; margin-bottom:35px; }
+
+.tabs {
+  display:flex;
+  gap:8px;
+  margin-bottom:35px;
+}
+
+.tabs button {
+  margin:0;
+  padding:11px 5px;
+  background:#1c211a;
+  color:#aeb5a0;
+  border:1px solid #59614f;
+}
+
+.tabs button.actief {
+  background:#c7b85a;
+  color:#111510;
+}
+
+.scherm { display:none; }
+.scherm.actief { display:block; }
+
+label {
+  display:block;
+  margin-top:20px;
+  margin-bottom:6px;
+}
+
+input,select,textarea {
+  box-sizing:border-box;
+  width:100%;
+  padding:12px;
+  background:#1c211a;
+  color:#e5e8d8;
+  border:1px solid #59614f;
+  font-family:inherit;
+  font-size:16px;
+}
+
+.frequentie { font-size:28px; }
+textarea { min-height:110px; }
+
+button {
+  width:100%;
+  margin-top:25px;
+  padding:15px;
+  background:#c7b85a;
+  color:#111510;
+  border:none;
+  font-family:inherit;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+}
+
+#herkenning {
+  display:none;
+  margin-top:12px;
+  padding:12px;
+  border-left:3px solid #c7b85a;
+  background:#181d16;
+}
+
+#herkenning strong {
+  display:block;
+  color:#c7b85a;
+  margin-bottom:4px;
+}
+
+.vondst {
+  border-top:1px solid #59614f;
+  padding:18px 0;
+}
+
+.vondst strong { font-size:20px; }
+
+.tijd {
+  color:#879077;
+  font-size:13px;
+}
+
+.kaart {
+  background:#181d16;
+  border:1px solid #59614f;
+  padding:20px;
+  margin-bottom:18px;
+}
+
+.kaart h3 {
+  color:#c7b85a;
+  margin-top:0;
+}
+
+.tag {
+  color:#879077;
+  font-size:13px;
+}
+
+.poetisch {
+  font-style:italic;
+  color:#e5e8d8;
+  margin:12px 0 20px;
+}
+
+.opdracht {
+  border:1px solid #c7b85a;
+  padding:25px;
+  background:#181d16;
+}
+
+.opdrachtNummer {
+  color:#879077;
+  font-size:13px;
+}
+
+.opdracht h2 {
+  color:#c7b85a;
+  margin-top:10px;
+}
+
+.groteFreq {
+  font-size:30px;
+  font-weight:bold;
+  margin:20px 0 5px;
+}
+
+.tweeKnoppen {
+  display:flex;
+  gap:10px;
+}
+
+.tweeKnoppen button {
+  width:50%;
+}
+
+.secundair {
+  background:#252b22;
+  color:#d8ddc8;
+  border:1px solid #59614f;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ETHERJUTTER</h1>
+<p class="ondertitel">logboek voor wat er door de lucht komt</p>
+
+<div class="tabs">
+  <button id="tab-logboek" class="actief" onclick="toonScherm('logboek')">LOGBOEK</button>
+  <button id="tab-veldgids" onclick="toonScherm('veldgids')">VELDGIDS</button>
+  <button id="tab-jutten" onclick="toonScherm('jutten')">JUTTEN</button>
+</div>
+
+
+<!-- LOGBOEK -->
+
+<div id="logboek" class="scherm actief">
+
+<label>FREQUENTIE — MHz</label>
+
+<input
+  id="frequentie"
+  class="frequentie"
+  type="number"
+  step="0.001"
+  placeholder="121.200"
+  oninput="herkenFrequentie()"
+>
+
+<div id="herkenning"></div>
+
+<label>MODE</label>
+<select id="mode">
+  <option>AM</option>
+  <option>NFM</option>
+  <option>WFM</option>
+  <option>FM</option>
+  <option>USB</option>
+  <option>LSB</option>
+  <option>Anders</option>
+</select>
+<label>SIGNAAL</label>
+<select id="signaal">
+  <option value="">— kies —</option>
+  <option>Zwak</option>
+  <option>Redelijk</option>
+  <option>Sterk</option>
+</select>
+
+<label>SOORT</label>
+<select id="soort">
+  <option value="">— kies —</option>
+  <option>Stem</option>
+  <option>Data</option>
+  <option>Toon / piep</option>
+  <option>Muziek</option>
+  <option>Ruis</option>
+  <option>Onbekend</option>
+</select>
+
+<label>ZEKERHEID</label>
+<select id="zekerheid">
+  <option value="">— kies —</option>
+  <option>Geen idee</option>
+  <option>Vermoeden</option>
+  <option>Vrijwel zeker</option>
+</select>
+<label>WAT VING JE?</label>
+
+<textarea
+ id="notitie"
+ placeholder="Stem, piepjes, data, ruis, iets vreemds..."
+></textarea>
+
+<button onclick="bewaarVondst()">BEWAAR VONDST</button>
+
+<div id="vondsten"></div>
+
+</div>
+
+
+<!-- VELDGIDS -->
+
+<div id="veldgids" class="scherm">
+
+<h2>VELDGIDS</h2>
+<p class="ondertitel">een paar plekken om je oor te luisteren te leggen</p>
+
+<div id="gidsKaarten"></div>
+
+</div>
+
+
+<!-- JUTTEN -->
+
+<div id="jutten" class="scherm">
+
+<div class="opdracht">
+
+<div class="opdrachtNummer" id="opdrachtNummer"></div>
+
+<h2 id="opdrachtTitel"></h2>
+
+<div class="groteFreq" id="opdrachtFreq"></div>
+<div id="opdrachtMode"></div>
+
+<p id="opdrachtTekst"></p>
+
+<p class="poetisch" id="opdrachtSlot"></p>
+
+<div class="tweeKnoppen">
+<button onclick="opdrachtResultaat(true)">GEVONDEN</button>
+<button class="secundair" onclick="opdrachtResultaat(false)">NIETS GEVONDEN</button>
+</div>
+
+<button class="secundair" onclick="nieuweOpdracht()">ANDERE OPDRACHT</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+const veldgids = [
+{
+ min:87.5,max:108,
+ naam:"FM OMROEPBAND",
+ freq:"87.5–108 MHz",
+ mode:"WFM",
+ sfeer:"Grote stemmen, grote zenders.",
+ luister:"Muziek, nieuws en lokale omroep.",
+ vangst:"Makkelijke vangst."
+},
+{
+ min:118,max:136.975,
+ naam:"VHF AIRBAND",
+ freq:"118–136.975 MHz",
+ mode:"AM",
+ sfeer:"Stemmen boven je hoofd.",
+ luister:"Korte gesprekken, callsigns en verkeersleiding.",
+ vangst:"Meestal goed te doen. Stilte betekent weinig. Wacht."
+},
+{
+ min:144,max:146,
+ naam:"2 METER AMATEURBAND",
+ freq:"144–146 MHz",
+ mode:"FM / andere modes",
+ sfeer:"Mensen die de ether zelf bewonen.",
+ luister:"Radioamateurs, repeaters en directe verbindingen.",
+ vangst:"Geduld. Activiteit wisselt sterk."
+},
+{
+ min:430,max:440,
+ naam:"70 CM AMATEURBAND",
+ freq:"430–440 MHz",
+ mode:"FM / digitale modes",
+ sfeer:"Een buurt vol verborgen deuren.",
+ luister:"Repeaters, radioamateurs en digitale signalen.",
+ vangst:"Soms druk, soms volkomen verlaten."
+},
+{
+ min:433.05,max:434.79,
+ naam:"433 MHz SRD",
+ freq:"433.05–434.79 MHz",
+ mode:"NFM / kijken",
+ sfeer:"De apparaten om je heen fluisteren.",
+ luister:"Sensoren, afstandsbedieningen en korte datapakketjes.",
+ vangst:"Veel signalen. Identificeren is de sport."
+},
+{
+ min:868,max:870,
+ naam:"868 MHz SRD",
+ freq:"868–870 MHz",
+ mode:"NFM / kijken",
+ sfeer:"Het internet der kleine dingen.",
+ luister:"Domotica, meters, sensoren en korte databursts.",
+ vangst:"Je ziet vaak meer dan je hoort."
+},
+{
+ min:1089.999,max:1090.001,
+ naam:"ADS-B",
+ freq:"1090 MHz",
+ mode:"ADS-B",
+ sfeer:"Vliegtuigen die vertellen wie ze zijn.",
+ luister:"Transponderberichten van vliegtuigen.",
+ vangst:"Met de juiste decoder kan het ineens druk worden."
+}
+];
+
+
+const opdrachten = [
+{
+ titel:"STEMMEN BOVEN JE HOOFD",
+ freq:"121.200",
+ mode:"AM",
+ tekst:"Luister vijf minuten. Probeer één volledige uitwisseling te volgen. Niet alles verstaan is toegestaan.",
+ slot:"Ergens praat iemand die je niet kunt zien."
+},
+{
+ titel:"DE BUURT FLUISTERT",
+ freq:"433.920",
+ mode:"NFM",
+ tekst:"Blijf vijf minuten op deze frequentie. Probeer verschillende soorten signalen van elkaar te onderscheiden.",
+ slot:"Een piepje is ook iemand die iets te melden heeft."
+},
+{
+ titel:"ZOEK DE RADIOAMATEUR",
+ freq:"145.725",
+ mode:"NFM",
+ tekst:"Luister een tijdje. Hoor je stemmen, een repeater, digitale geluiden — of helemaal niets?",
+ slot:"Stilte telt mee."
+},
+{
+ titel:"DE KLEINE DINGEN",
+ freq:"868.300",
+ mode:"NFM",
+ tekst:"Kijk en luister naar korte signalen. Ze kunnen voorbij zijn voordat je begrijpt dat ze er waren.",
+ slot:"Niet alles wat spreekt gebruikt woorden."
+},
+{
+ titel:"VLIEGTUIGEN ZONDER STEM",
+ freq:"1090.000",
+ mode:"ADS-B",
+ tekst:"Open ADS-B op de PortaPack en kijk of er verkeer verschijnt.",
+ slot:"Boven je bevindt zich een tweede landschap."
+}
+];
+
+
+let vondsten =
+ JSON.parse(localStorage.getItem("etherjutter")) || [];
+
+let huidigeOpdracht = null;
+
+
+function toonScherm(naam) {
+
+ document.querySelectorAll(".scherm")
+   .forEach(s => s.classList.remove("actief"));
+
+ document.querySelectorAll(".tabs button")
+   .forEach(b => b.classList.remove("actief"));
+
+ document.getElementById(naam).classList.add("actief");
+ document.getElementById("tab-" + naam).classList.add("actief");
+
+ if (naam === "jutten" && !huidigeOpdracht) {
+   nieuweOpdracht();
+ }
+}
+
+
+function herkenFrequentie() {
+
+ const f = parseFloat(
+   document.getElementById("frequentie").value
+ );
+
+ const vak = document.getElementById("herkenning");
+
+ if (isNaN(f)) {
+   vak.style.display="none";
+   return;
+ }
+
+ let gevonden = null;
+
+ // Specifiekste gebieden eerst
+ if (f >= 433.05 && f <= 434.79) {
+   gevonden = veldgids[4];
+ } else {
+   gevonden = veldgids.find(
+     g => f >= g.min && f <= g.max
+   );
+ }
+
+ if (gevonden) {
+   vak.innerHTML =
+     "<strong>" + gevonden.naam + "</strong>" +
+     gevonden.sfeer + "<br>" +
+     "Probeer: " + gevonden.mode;
+ } else {
+   vak.innerHTML =
+     "<strong>ONBEKEND TERREIN</strong>" +
+     "Geen herkenning in de veldgids. Jutten maar.";
+ }
+
+ vak.style.display="block";
+}
+
+
+function bewaarVondst() {
+
+ const frequentie =
+   document.getElementById("frequentie").value;
+
+ const mode =
+   document.getElementById("mode").value;
+
+ const notitie =
+   document.getElementById("notitie").value;
+const signaal =
+   document.getElementById("signaal").value;
+
+ const soort =
+   document.getElementById("soort").value;
+
+ const zekerheid =
+   document.getElementById("zekerheid").value;
+ if (!frequentie) {
+   alert("Geef eerst een frequentie op.");
+   return;
+ }
+
+vondsten.unshift({
+   frequentie,
+   mode,
+   signaal,
+   soort,
+   zekerheid,
+   notitie,
+   tijd:new Date().toLocaleString("nl-NL")
+ });
+
+ localStorage.setItem(
+   "etherjutter",
+   JSON.stringify(vondsten)
+ );
+
+ document.getElementById("frequentie").value="";
+ document.getElementById("notitie").value="";
+ document.getElementById("herkenning").style.display="none";
+
+ toonVondsten();
+}
+
+
+function toonVondsten() {
+
+ const vak=document.getElementById("vondsten");
+
+ if (!vondsten.length) {
+   vak.innerHTML="<p>Nog niets uit de ether gejut.</p>";
+   return;
+ }
+
+ vak.innerHTML =
+ "<h2>VONDSTEN</h2>" +
+ vondsten.map(v => `
+   <div class="vondst">
+     <strong>${v.frequentie} MHz</strong> — ${v.mode}
+
+     ${(v.signaal || v.soort || v.zekerheid) ? `
+       <div class="tag" style="margin-top:8px">
+         ${v.signaal ? "SIGNAAL: " + v.signaal.toUpperCase() : ""}
+         ${v.soort ? " · SOORT: " + v.soort.toUpperCase() : ""}
+         ${v.zekerheid ? " · ZEKERHEID: " + v.zekerheid.toUpperCase() : ""}
+       </div>
+     ` : ""}
+
+     <p>${v.notitie || "Geen notitie."}</p>
+     <div class="tijd">${v.tijd}</div>
+   </div>
+ `).join("");
+}
+
+
+function bouwVeldgids() {
+
+ const vak=document.getElementById("gidsKaarten");
+
+ vak.innerHTML=veldgids.map(g => `
+   <div class="kaart">
+     <div class="tag">${g.freq}</div>
+     <h3>${g.naam}</h3>
+     <div class="poetisch">${g.sfeer}</div>
+     <p><strong>PROBEER:</strong> ${g.mode}</p>
+     <p><strong>LUISTER:</strong> ${g.luister}</p>
+     <p><strong>VANGST:</strong> ${g.vangst}</p>
+   </div>
+ `).join("");
+}
+
+
+function nieuweOpdracht() {
+
+ let volgende;
+
+ do {
+   volgende =
+     opdrachten[Math.floor(Math.random()*opdrachten.length)];
+ } while (
+   opdrachten.length > 1 &&
+   volgende === huidigeOpdracht
+ );
+
+ huidigeOpdracht=volgende;
+
+ document.getElementById("opdrachtNummer").textContent =
+   "JUTOPDRACHT " +
+   String(opdrachten.indexOf(volgende)+1).padStart(2,"0");
+
+ document.getElementById("opdrachtTitel").textContent =
+   volgende.titel;
+
+ document.getElementById("opdrachtFreq").textContent =
+   volgende.freq + " MHz";
+
+ document.getElementById("opdrachtMode").textContent =
+   "MODE: " + volgende.mode;
+
+ document.getElementById("opdrachtTekst").textContent =
+   volgende.tekst;
+
+ document.getElementById("opdrachtSlot").textContent =
+   volgende.slot;
+}
+
+
+function opdrachtResultaat(gevonden) {
+
+ toonScherm("logboek");
+
+ document.getElementById("frequentie").value =
+   huidigeOpdracht.freq;
+
+ document.getElementById("mode").value =
+   [...document.getElementById("mode").options]
+   .some(o => o.value === huidigeOpdracht.mode)
+   ? huidigeOpdracht.mode
+   : "Anders";
+
+ document.getElementById("notitie").value =
+   gevonden
+   ? "Jutopdracht — gevonden: "
+   : "Jutopdracht — niets gevonden. ";
+
+ herkenFrequentie();
+
+ document.getElementById("notitie").focus();
+}
+
+
+bouwVeldgids();
+toonVondsten();
+
+</script>
+
+</body>
+</html>

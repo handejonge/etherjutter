@@ -1,0 +1,17 @@
+{
+  "name": "Etherjutter",
+  "short_name": "Etherjutter",
+  "description": "Logboek voor wat er door de lucht komt",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111510",
+  "theme_color": "#111510",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

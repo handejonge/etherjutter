@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Etherjutter</title>
+
+  <style>
+    body {
+      background: #111510;
+      color: #d8ddc8;
+      font-family: "Courier New", monospace;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    h1 {
+      letter-spacing: 4px;
+      margin-bottom: 5px;
+    }
+
+    .ondertitel {
+      color: #879077;
+      margin-top: 0;
+      margin-bottom: 40px;
+    }
+
+    label {
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      background: #1c211a;
+      color: #e5e8d8;
+      border: 1px solid #59614f;
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .frequentie {
+      font-size: 28px;
+    }
+
+    textarea {
+      min-height: 110px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px;
+      background: #c7b85a;
+      color: #111510;
+      border: none;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #vondsten {
+      margin-top: 45px;
+    }
+
+    .vondst {
+      border-top: 1px solid #59614f;
+      padding: 18px 0;
+    }
+
+    .vondst strong {
+      font-size: 20px;
+    }
+
+    .tijd {
+      color: #879077;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>ETHERJUTTER</h1>
+  <p class="ondertitel">logboek voor wat er door de lucht komt</p>
+
+  <label for="frequentie">FREQUENTIE — MHz</label>
+  <input
+    id="frequentie"
+    class="frequentie"
+    type="number"
+    step="0.001"
+    placeholder="121.200"
+  >
+
+  <label for="mode">MODE</label>
+  <select id="mode">
+    <option>AM</option>
+    <option>NFM</option>
+    <option>WFM</option>
+    <option>FM</option>
+    <option>USB</option>
+    <option>LSB</option>
+    <option>Anders</option>
+  </select>
+
+  <label for="notitie">WAT VING JE?</label>
+  <textarea
+    id="notitie"
+    placeholder="Stem, piepjes, data, ruis, iets vreemds..."
+  ></textarea>
+
+  <button onclick="bewaarVondst()">BEWAAR VONDST</button>
+
+  <div id="vondsten"></div>
+
+  <script>
+    let vondsten = JSON.parse(localStorage.getItem("etherjutter")) || [];
+
+    function bewaarVondst() {
+      const frequentie = document.getElementById("frequentie").value;
+      const mode = document.getElementById("mode").value;
+      const notitie = document.getElementById("notitie").value;
+
+      if (!frequentie) {
+        alert("Geef eerst een frequentie op.");
+        return;
+      }
+
+      const vondst = {
+        frequentie,
+        mode,
+        notitie,
+        tijd: new Date().toLocaleString("nl-NL")
+      };
+
+      vondsten.unshift(vondst);
+
+      localStorage.setItem(
+        "etherjutter",
+        JSON.stringify(vondsten)
+      );
+
+      document.getElementById("frequentie").value = "";
+      document.getElementById("notitie").value = "";
+
+      toonVondsten();
+    }
+
+    function toonVondsten() {
+      const vak = document.getElementById("vondsten");
+
+      if (vondsten.length === 0) {
+        vak.innerHTML = "<p>Nog niets uit de ether gejut.</p>";
+        return;
+      }
+
+      vak.innerHTML =
+        "<h2>VONDSTEN</h2>" +
+        vondsten.map(v => `
+          <div class="vondst">
+            <strong>${v.frequentie} MHz</strong> — ${v.mode}
+            <p>${v.notitie || "Geen notitie."}</p>
+            <div class="tijd">${v.tijd}</div>
+          </div>
+        `).join("");
+    }
+
+    toonVondsten();
+  </script>
+
+</body>
+</html>
